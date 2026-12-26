@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Little Good Things</title>
+<meta name="claude:search" content="A memory jar app: write one good moment each week and watch paper slips fill a glass jar. The notes stay folded until 31 December, when you read them all. Also called a gratitude jar or happiness jar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffe9a8;--ink:#5a3426;--paper:#fffdf6;--red:#c9432b;--glass:#ffffff99;--soft:#7a4e3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 18rem,#fffbe6 0,#fffbe600 17rem),linear-gradient(#ffe9a8,#ffd3b6 60%,#ffc4bd) var(--bg);color:var(--ink);font:600 16px/1.45 Poppins,system-ui,sans-serif}
+.glass,.note{background:#ffffff59;border:1px solid #ffffffd9;box-shadow:0 8px 28px #a0503026;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.glass{border-radius:28px;padding:1rem;margin-top:1rem}
+body::after{content:"";position:fixed;z-index:-1;width:15rem;height:15rem;border-radius:50%;background:#ff8a65aa;bottom:2rem;left:-5rem;box-shadow:16rem -22rem 0 #ffd23f,13rem 3rem 0 #ff9fb2aa}
+main{max-width:26rem;margin:auto;padding:1.5rem 1.2rem 2.5rem;text-align:center}
+h1{font-weight:800;font-size:1.8rem;margin:0}
+p{margin:.3rem 0}.soft{color:var(--soft)}
+.lid{width:46%;height:30px;margin:1.2rem auto 0;background:repeating-linear-gradient(90deg,#f26b4e 0 14px,#ff8a65 14px 28px);border-radius:8px 8px 3px 3px}
+.neck{width:52%;height:14px;margin:auto;border:3px solid var(--ink);border-bottom:0;background:var(--glass)}
+.jar{width:76%;height:290px;margin:auto;border:3px solid var(--ink);border-radius:46px 46px 34px 34px;background:var(--glass);box-shadow:0 0 45px #fff,inset 14px 0 0 #ffffff80;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;gap:2px;padding:14px;overflow:hidden}
+.slip{width:40px;height:22px;border-radius:4px;box-shadow:inset -9px 0 #0000001a}
+.drop{animation:drop .9s cubic-bezier(.4,1.6,.6,1)}
+@keyframes drop{from{transform:translateY(-250px) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){.drop{animation:none}}
+textarea{width:100%;min-height:6rem;margin:.6rem 0;padding:.8rem;border:1px solid #fff;border-radius:18px;background:#ffffff8c;color:var(--ink);font:inherit;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:99px;padding:.55rem 1.4rem;border:0;background:var(--red);color:#fff}
+button:disabled{opacity:.5}
+button.quiet{background:none;color:var(--soft);text-decoration:underline;padding:.3rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{text-align:left;padding:.8rem 1rem;margin:.7rem 0;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<main>
+<h1 id="title">Little Good Things</h1>
+<p class="soft" id="sub">Opening…</p>
+<div class="lid"></div><div class="neck"></div>
+<div class="jar" id="jar" role="img"></div>
+<div class="glass">
+<div id="week"></div>
+<textarea id="text" maxlength="600" aria-label="One beautiful thing" placeholder="One beautiful thing…"></textarea>
+<button id="add" disabled>Drop it in</button>
+<div id="msg" class="soft" role="status"></div>
+</div>
+<button class="quiet" id="open" hidden></button>
+<div id="notes"></div>
+<p class="soft" id="where"></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),KEY='goodjar';
+const colors=['#ff9f68','#6fdcb0','#ff7f96','#ffd23f','#7fc4ff','#d59cf0'];
+const yearOf=t=>Math.max(2027,new Date(t).getFullYear());
+let notes=[],col=null,fresh=null,shown=null,view=yearOf(Date.now()),armed=false;
+function render(){
+ const list=notes.filter(n=>yearOf(n.t)===view).sort((a,b)=>a.t-b.t);
+ const ready=Date.now()>=new Date(view,11,31).getTime();
+ $('sub').textContent=`${view} · opens 31 Dec`;
+ $('jar').replaceChildren(...list.slice(-70).map((n,i)=>{const s=document.createElement('div');s.className='slip'+(n.id===fresh?' drop':'');s.style.background=colors[i%6];s.style.rotate=((n.t%37)-18)+'deg';return s}));
+ $('jar').setAttribute('aria-label',`Jar holding ${list.length} notes`);
+ const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());
+ $('week').textContent=notes.some(n=>n.t>=d)?'This week ✓':'This week ✨';
+ const o=$('open');o.hidden=!list.length;
+ o.textContent=shown===view?'Close':ready?'Open the jar':armed?'Sure? Tap again':'Peek';
+ $('notes').replaceChildren(...(shown===view?list:[]).map(n=>{const e=document.createElement('div');e.className='note';e.textContent=new Date(n.t).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'\n'+n.text;
+  const b=document.createElement('button');b.className='quiet';b.textContent='Remove';let sure=false;
+  b.onclick=async()=>{if(!sure){sure=true;b.textContent='Tap again to remove';return}
+   try{if(col)await col.doc(n.id).delete();else{const next=notes.filter(x=>x.id!==n.id);localStorage.setItem(KEY,JSON.stringify(next));notes=next;render()}}catch(x){$('msg').textContent='Couldn’t remove it. Please try again.'}};
+  e.append(document.createElement('br'),b);return e}));
+ const past=[...new Set(notes.map(n=>yearOf(n.t)))].filter(y=>y!==view);
+ past.forEach(y=>{const b=document.createElement('button');b.className='quiet';b.textContent=`See the ${y} jar`;b.onclick=()=>{view=y;shown=null;render()};$('notes').append(b)});
+}
+$('open').onclick=()=>{const ready=Date.now()>=new Date(view,11,31).getTime();
+ if(shown===view)shown=null;else if(ready||armed)shown=view;else armed=true;
+ if(shown!==null||!shown)armed=armed&&shown===null;render()};
+$('add').onclick=async()=>{const text=$('text').value.trim();
+ if(!text){$('msg').textContent='Write a few words first.';return}
+ const t=Date.now(),id='n'+t+Math.random().toString(36).slice(2,6);
+ $('add').disabled=true;fresh=id;
+ try{
+  if(col)await col.doc(id).set({t,text});
+  else{const next=[...notes,{id,t,text}];localStorage.setItem(KEY,JSON.stringify(next));notes=next}
+  view=yearOf(t);$('text').value='';$('msg').textContent='Saved 💛';render();
+ }catch(x){$('msg').textContent='That didn’t save. Your words are still here, so please try again.'}
+ $('add').disabled=false;
+};
+function local(){col=null;try{notes=JSON.parse(localStorage.getItem(KEY))||[]}catch(x){}
+ $('where').textContent='Saved on this device only';$('add').disabled=false;render()}
+(async()=>{
+ try{
+  const db=await window.claude?.use('db'),user=await window.claude?.use('user'),uid=user&&await user.id();
+  if(!db||!uid)return local();
+  col=db.collection('data/users/'+uid);
+  col.onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()}));$('add').disabled=false;$('where').textContent='';render()},
+   ()=>{$('sub').textContent='Couldn’t open your jar. Close the page and try again.'});
+ }catch(x){local()}
+})();
+</script>
+
+</body></html>
